@@ -1,0 +1,1421 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Modeling Toolkit</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Mono:ital,wght@0,400;0,700;1,400&family=Poppins:wght@400;600;700;800&family=Syne:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #111111; --surface: #1e1e1e; --surface2: #2a2a2a; --surface3: #3a3a3a;
+    --border: #3a3a3a; --border2: #4a4a4a; --accent: #A0D585; --accent3: #f0f0f0;
+    --orange: #FFA95A; --text: #f0f0f0; --muted: #888888;
+    --bl-bg: #111111; --bl-panel: #1e1e1e; --bl-header: #3a3a3a; --bl-active: #3a3a3a;
+    --bl-check: #A0D585; --bl-text: #f0f0f0; --bl-muted: #888888;
+    --bl-border: #0d0d0d; --bl-highlight: #A0D585;
+  }
+  body.light-mode {
+    --bg:#f0f0f0; --surface:#e0e0e0; --surface2:#d0d0d0; --surface3:#c0c0c0;
+    --border:#c0c0c0; --border2:#aaaaaa; --accent:#2F6B3F; --accent3:#111111;
+    --orange:#E8853A; --text:#111111; --muted:#555555;
+    --bl-bg:#e0e0e0; --bl-panel:#d0d0d0; --bl-header:#c0c0c0; --bl-active:#2F6B3F;
+    --bl-check:#2F6B3F; --bl-text:#111111; --bl-muted:#555555; --bl-border:#c0c0c0; --bl-highlight:#2F6B3F;
+  }
+  body.light-mode::before { opacity:0.08; }
+  * { margin:0; padding:0; box-sizing:border-box; }
+  body { background:var(--bg); color:var(--text); font-family:'Poppins',sans-serif; min-height:100vh; overflow-x:hidden; transition:background .3s,color .3s; }
+  body::before { content:''; position:fixed; inset:0; background-image:linear-gradient(var(--border) 1px,transparent 1px),linear-gradient(90deg,var(--border) 1px,transparent 1px); background-size:48px 48px; opacity:0.25; pointer-events:none; z-index:0; }
+  .wrap { position:relative; z-index:1; max-width:960px; margin:0 auto; padding:60px 24px 100px; }
+
+  header { margin-bottom:56px; }
+  .tag { font-family:'Space Mono',monospace; font-size:11px; letter-spacing:.18em; color:var(--accent); text-transform:uppercase; margin-bottom:16px; display:flex; align-items:center; gap:10px; }
+  .tag::before { content:''; width:28px; height:1px; background:var(--accent); }
+  .header-row { display:flex; align-items:flex-start; justify-content:space-between; gap:24px; flex-wrap:wrap; }
+  h1 { font-family:'Syne',sans-serif; font-size:clamp(2.2rem,5.5vw,3.6rem); font-weight:800; line-height:1.05; letter-spacing:-.03em; }
+  h1 span { color:var(--accent); }
+  .je-badge { font-family:'Space Mono',monospace; font-size:11px; letter-spacing:.12em; background:rgba(255,169,90,.1); border:1px solid rgba(255,169,90,.5); color:var(--orange); padding:6px 14px; border-radius:3px; white-space:nowrap; align-self:center; }
+  .theme-toggle { display:flex; gap:6px; }
+  .theme-btn { font-family:'Space Mono',monospace; font-size:10px; letter-spacing:.12em; text-transform:uppercase; padding:7px 18px; border-radius:3px; border:1px solid var(--border); background:var(--surface); color:var(--muted); cursor:pointer; transition:all .2s; display:flex; align-items:center; gap:7px; }
+  .theme-btn:hover { color:var(--text); border-color:var(--border2); }
+  .theme-btn.active { background:rgba(160,213,133,.1); border-color:rgba(160,213,133,.4); color:var(--accent); }
+  .theme-btn .tb-dot { width:8px; height:8px; border-radius:50%; flex-shrink:0; }
+  .theme-btn.dark-btn .tb-dot { background:#111214; border:1px solid #2d4263; }
+  .theme-btn.light-btn .tb-dot { background:#ecdbba; border:1px solid #b89e6e; }
+  body.light-mode .theme-btn.dark-btn { background:var(--surface); color:var(--muted); border-color:var(--border); }
+  body.light-mode .theme-btn.light-btn { background:rgba(47,107,63,.1); border-color:rgba(47,107,63,.4); color:var(--accent); }
+
+  .nav { display:flex; gap:4px; border-bottom:1px solid var(--border); margin-bottom:48px; flex-wrap:wrap; }
+  .nav-btn { font-family:'Space Mono',monospace; font-size:11px; letter-spacing:.1em; text-transform:uppercase; padding:10px 16px; background:none; border:none; border-bottom:2px solid transparent; color:var(--muted); cursor:pointer; transition:color .2s,border-color .2s; margin-bottom:-1px; -webkit-tap-highlight-color:transparent; touch-action:manipulation; }
+  .nav-btn:hover { color:var(--text); }
+  .nav-btn.active { color:var(--accent); border-bottom-color:var(--accent); }
+
+  .section { display:none; }
+  .section.active { display:block; animation:fadeUp .35s ease forwards; }
+  @keyframes fadeUp { from{opacity:0;transform:translateY(10px)} to{opacity:1;transform:translateY(0)} }
+
+  .section-label { font-family:'Space Mono',monospace; font-size:10px; letter-spacing:.2em; text-transform:uppercase; color:var(--muted); margin-bottom:20px; display:flex; align-items:center; gap:10px; }
+  .section-label::after { content:''; flex:1; height:1px; background:var(--border); }
+
+  .card { background:var(--surface); border:1px solid var(--border); border-radius:4px; padding:24px 28px; margin-bottom:12px; transition:border-color .2s; }
+  .card:hover { border-color:var(--border2); }
+  .card-header { display:flex; align-items:flex-start; gap:16px; margin-bottom:10px; }
+  .step-num { font-family:'Space Mono',monospace; font-size:11px; color:var(--orange); background:rgba(255,169,90,.1); border:1px solid rgba(255,169,90,.3); padding:4px 10px; border-radius:2px; white-space:nowrap; margin-top:3px; }
+  .card h3 { font-size:1rem; font-weight:600; margin-bottom:6px; }
+  .card p { color:var(--muted); font-size:.88rem; line-height:1.75; font-weight:400; }
+
+  .grid2 { display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-bottom:14px; }
+  @media(max-width:600px){ .grid2{ grid-template-columns:1fr; } }
+  .feat-card { background:var(--surface); border:1px solid var(--border); border-radius:4px; padding:20px; transition:border-color .2s,background .2s; }
+  .feat-card:hover { border-color:var(--border2); background:var(--surface2); }
+  .feat-icon { font-size:22px; margin-bottom:10px; }
+  .feat-card h4 { font-size:.93rem; font-weight:600; margin-bottom:6px; }
+  .feat-card p { font-size:.82rem; color:var(--muted); line-height:1.65; font-weight:400; }
+
+  kbd { font-family:'Space Mono',monospace; font-size:12px; background:var(--surface2); border:1px solid var(--border); border-bottom:2px solid var(--border); padding:3px 9px; border-radius:3px; color:var(--accent3); }
+  code { font-family:'Space Mono',monospace; font-size:.82em; color:var(--accent3); background:rgba(255,255,255,.06); padding:1px 6px; border-radius:2px; }
+  body.light-mode code { background:rgba(0,0,0,.07); }
+
+  .accordion { margin-bottom:8px; border:1px solid var(--border); border-radius:4px; overflow:hidden; }
+  .accordion-btn { width:100%; background:var(--surface); border:none; padding:17px 22px; display:flex; justify-content:space-between; align-items:center; cursor:pointer; font-family:'Poppins',sans-serif; font-size:.92rem; font-weight:600; color:var(--text); text-align:left; transition:background .2s; -webkit-tap-highlight-color:transparent; touch-action:manipulation; }
+  .accordion-btn:hover { background:var(--surface2); }
+  .accordion-chevron { font-size:11px; color:var(--muted); transition:transform .25s; flex-shrink:0; }
+  .accordion.open .accordion-chevron { transform:rotate(180deg); }
+  .accordion-body { max-height:0; overflow:hidden; transition:max-height .3s ease,padding .3s; background:var(--surface2); font-size:.87rem; color:var(--muted); line-height:1.75; font-weight:400; }
+  .accordion.open .accordion-body { max-height:600px; padding:16px 22px 20px; }
+
+  /* Blender simulator */
+  .bl-sidebar { background:var(--bl-bg); border:1px solid #0a0a0c; border-radius:3px; overflow:hidden; font-family:'Space Mono',monospace; box-shadow:0 8px 32px rgba(0,0,0,.5); user-select:none; }
+  .bl-inner { display:flex; position:relative; min-height:360px; }
+  .bl-content { flex:1; padding:5px; overflow:hidden; }
+  .bl-tab-col { display:flex; flex-direction:column; background:var(--bl-panel); border-left:1px solid var(--bl-border); width:22px; }
+  .bl-tab-btn { writing-mode:vertical-rl; text-orientation:mixed; transform:rotate(180deg); font-size:9px; letter-spacing:.12em; text-transform:uppercase; padding:10px 4px; cursor:pointer; color:var(--bl-muted); background:none; border:none; transition:color .15s,background .15s; font-family:'Space Mono',monospace; border-bottom:1px solid var(--bl-border); white-space:nowrap; overflow:hidden; }
+  .bl-tab-btn:hover { color:var(--bl-text); background:rgba(255,255,255,.05); }
+  .bl-tab-btn.active { color:var(--bl-text); background:var(--bl-bg); }
+
+  .bl-panel-block { margin-top:3px; border-top:1px solid var(--bl-border); }
+  .bl-panel-head { display:flex; align-items:center; justify-content:space-between; padding:6px 8px; background:var(--bl-panel); font-size:11px; font-weight:700; color:var(--bl-text); letter-spacing:.04em; }
+  .bl-panel-body { padding:7px 8px; }
+  .bl-box { background:var(--bl-panel); border:1px solid var(--bl-border); border-radius:2px; padding:6px 8px; margin-bottom:4px; font-size:10px; color:var(--bl-text); transition:border-color .15s; cursor:pointer; }
+  .bl-field { flex:1; background:var(--bl-bg); border:1px solid var(--bl-border); border-radius:2px; padding:3px 6px; font-size:10px; color:var(--bl-text); font-family:'Space Mono',monospace; }
+  .bl-btn { display:flex; align-items:center; justify-content:center; gap:6px; background:var(--bl-panel); border:1px solid var(--bl-border); padding:5px 8px; border-radius:2px; font-size:9px; color:var(--bl-text); cursor:pointer; font-family:'Space Mono',monospace; flex:1; transition:background .15s; }
+  .bl-btn:hover { background:var(--bl-header); }
+  .bl-btn.active-btn { background:rgba(160,213,133,.15); border-color:rgba(160,213,133,.4); color:var(--bl-check); font-weight:700; }
+  .bl-btn-row { display:flex; gap:3px; margin-bottom:3px; }
+  .bl-toggle-row { display:flex; align-items:center; gap:5px; background:var(--bl-bg); border:1px solid var(--bl-border); border-radius:2px; padding:4px 7px; font-size:9px; color:var(--bl-muted); margin-bottom:3px; cursor:pointer; transition:all .15s; }
+  .bl-toggle-row.on { background:rgba(160,213,133,.1); border-color:rgba(160,213,133,.35); color:var(--bl-check); }
+  .bl-chk { width:10px; height:10px; border:1px solid var(--bl-border); border-radius:1px; flex-shrink:0; display:flex; align-items:center; justify-content:center; font-size:7px; transition:all .15s; }
+  .bl-toggle-row.on .bl-chk { background:var(--bl-check); border-color:var(--bl-check); color:#111; }
+  .bl-axis-row { display:flex; gap:3px; margin-bottom:3px; }
+  .bl-axis { flex:1; background:var(--bl-bg); border:1px solid var(--bl-border); border-radius:2px; padding:3px 6px; font-size:9px; color:var(--bl-muted); text-align:center; cursor:pointer; transition:all .15s; }
+  .bl-axis.on { background:rgba(160,213,133,.15); border-color:rgba(160,213,133,.4); color:var(--bl-check); font-weight:700; }
+  .bl-section-head { font-size:10px; color:var(--bl-text); display:flex; align-items:center; gap:4px; margin-bottom:5px; cursor:pointer; }
+  .bl-section-head .caret { font-size:8px; color:var(--bl-muted); transition:transform .2s; }
+  .bl-section-head.collapsed .caret { transform:rotate(-90deg); }
+  .bl-collapsible { overflow:hidden; transition:max-height .25s ease; }
+  .bl-input-row { display:flex; gap:3px; margin-bottom:3px; align-items:center; }
+  .bl-label { font-size:9px; color:var(--bl-muted); width:42px; flex-shrink:0; }
+  .bl-val { flex:1; background:var(--bl-bg); border:1px solid var(--bl-border); border-radius:2px; padding:3px 6px; font-size:9px; color:var(--bl-text); text-align:right; font-family:'Space Mono',monospace; }
+  .bl-prefix-input { width:100%; background:var(--bl-bg); border:1px solid var(--bl-border); border-radius:2px; padding:3px 7px; font-size:9px; color:var(--bl-muted); margin-bottom:3px; font-family:'Space Mono',monospace; font-style:italic; }
+
+  .sim-label { font-family:'Space Mono',monospace; font-size:10px; letter-spacing:.14em; text-transform:uppercase; color:var(--muted); margin-bottom:10px; display:flex; align-items:center; gap:8px; }
+  .dot-live { width:6px; height:6px; border-radius:50%; background:var(--orange); animation:pulse 2s infinite; flex-shrink:0; }
+  @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:.4} }
+
+  .shortcut-table { width:100%; border-collapse:collapse; font-size:.87rem; }
+  .shortcut-table tr { border-bottom:1px solid var(--border); transition:background .15s; }
+  .shortcut-table tr:hover { background:var(--surface2); }
+  .shortcut-table tr:last-child { border-bottom:none; }
+  .shortcut-table td { padding:13px 20px; color:var(--muted); }
+  .shortcut-table td:first-child { width:160px; min-width:160px; white-space:nowrap; color:var(--text); }
+
+  footer { margin-top:80px; padding-top:24px; border-top:1px solid var(--border); display:flex; justify-content:space-between; font-family:'Space Mono',monospace; font-size:11px; color:var(--muted); flex-wrap:wrap; gap:8px; }
+  .dot-f { display:inline-block; width:6px; height:6px; border-radius:50%; background:var(--orange); margin-right:6px; animation:pulse 2s infinite; }
+
+  .sp-acc { border-bottom:1px solid var(--border); }
+  .sp-acc-head { display:flex; align-items:center; gap:10px; padding:13px 16px; cursor:pointer; transition:background .15s; user-select:none; -webkit-tap-highlight-color:transparent; }
+  .sp-acc-head:hover { background:rgba(255,255,255,.04); }
+  .sp-acc.open .sp-acc-head { background:rgba(160,213,133,.07); }
+  .sp-acc-icon { font-size:17px; flex-shrink:0; }
+  .sp-acc-title { flex:1; font-size:.88rem; font-weight:600; color:var(--muted); transition:color .15s; }
+  .sp-acc.open .sp-acc-title { color:var(--accent); }
+  .sp-acc-chevron { font-size:10px; color:var(--muted); transition:transform .25s; flex-shrink:0; }
+  .sp-acc.open .sp-acc-chevron { transform:rotate(180deg); color:var(--accent); }
+  .sp-acc-body { max-height:0; overflow:hidden; transition:max-height .3s ease,padding .3s; font-size:.78rem; color:var(--muted); line-height:1.7; padding:0 16px 0 43px; background:rgba(160,213,133,.04); }
+  .sp-acc.open .sp-acc-body { max-height:300px; padding:0 16px 14px 43px; }
+
+  @media(max-width:700px){ .panel-grid { grid-template-columns:1fr !important; } }
+
+  /* File Tree */
+  .tree-wrap { background:var(--surface); border:1px solid var(--border); border-radius:4px; overflow:hidden; margin-bottom:12px; }
+  .tree-header { font-family:'Space Mono',monospace; font-size:11px; color:var(--muted); padding:12px 16px; border-bottom:1px solid var(--border); background:var(--surface2); letter-spacing:.06em; }
+  .tree { padding:10px 8px; }
+  .tree-item { display:flex; align-items:center; gap:4px; padding:5px 8px; border-radius:3px; font-family:'Space Mono',monospace; font-size:11px; color:var(--muted); transition:background .15px; }
+  .tree-item.clickable { cursor:pointer; }
+  .tree-item.clickable:hover { background:var(--surface2); color:var(--text); }
+  .tree-item.selected { background:rgba(160,213,133,.1); color:var(--text); }
+  .tree-indent { width:16px; flex-shrink:0; }
+  .tree-connector { width:20px; flex-shrink:0; color:var(--border2); }
+  .tree-icon { font-size:13px; flex-shrink:0; }
+  .tree-name.zip { color:var(--accent); }
+  .tree-name.folder { color:var(--accent3); }
+  .tree-name.py { color:var(--orange); }
+  .tree-name.init { color:#a888f5; }
+  .tree-badge { font-size:9px; letter-spacing:.1em; padding:2px 7px; border-radius:2px; font-family:'Space Mono',monospace; margin-left:auto; flex-shrink:0; }
+  .badge-main { background:rgba(160,213,133,.12); color:var(--accent); border:1px solid rgba(160,213,133,.3); }
+  .badge-module { background:rgba(255,255,255,.05); color:var(--muted); border:1px solid var(--border); }
+  .badge-focus { background:rgba(160,213,133,.18); color:var(--accent); border:1px solid rgba(160,213,133,.5); font-weight:700; }
+  .file-detail-card { background:var(--surface); border:1px solid var(--accent3); border-radius:4px; padding:20px 24px; margin-bottom:12px; display:none; }
+  .file-detail-label { font-family:'Space Mono',monospace; font-size:10px; color:var(--accent3); letter-spacing:.1em; text-transform:uppercase; margin-bottom:10px; }
+  .file-detail-card h3 { font-size:1rem; font-weight:600; margin-bottom:8px; }
+  .file-detail-card p { color:var(--muted); font-size:.87rem; line-height:1.75; font-weight:400; }
+
+  /* Quick Menu Popup */
+  .qm-overlay { position:fixed; inset:0; z-index:100; display:none; }
+  .qm-overlay.open { display:block; }
+  .qm-popup { position:absolute; background:#1e1e1e; border:1px solid #3a3a3a; border-radius:4px; min-width:200px; box-shadow:0 12px 40px rgba(0,0,0,.7); font-family:'Space Mono',monospace; overflow:hidden; }
+  .qm-title { padding:8px 14px 6px; font-size:10px; letter-spacing:.14em; color:#888; border-bottom:1px solid #2a2a2a; display:flex; align-items:center; gap:8px; }
+  .qm-title-icon { font-size:14px; }
+  .qm-item { display:flex; align-items:center; justify-content:space-between; padding:8px 14px; font-size:11px; color:#d0d0d0; cursor:pointer; transition:background .12s; border-bottom:1px solid #1a1a1a; }
+  .qm-item:last-child { border-bottom:none; }
+  .qm-item:hover { background:rgba(160,213,133,.1); color:#A0D585; }
+  .qm-item.active-item { background:rgba(160,213,133,.08); color:#A0D585; }
+  .qm-arrow { font-size:9px; color:#555; }
+  .qm-item:hover .qm-arrow { color:#A0D585; }
+  /* Submenu */
+  .qm-sub { position:absolute; left:100%; top:0; background:#1e1e1e; border:1px solid #3a3a3a; border-radius:4px; min-width:180px; box-shadow:0 8px 24px rgba(0,0,0,.6); font-family:'Space Mono',monospace; display:none; overflow:hidden; }
+  .qm-sub.open { display:block; }
+  .qm-sub-item { display:flex; align-items:center; gap:8px; padding:8px 14px; font-size:11px; color:#d0d0d0; cursor:pointer; transition:background .12s; border-bottom:1px solid #1a1a1a; }
+  .qm-sub-item:last-child { border-bottom:none; }
+  .qm-sub-item:hover { background:rgba(160,213,133,.1); color:#A0D585; }
+  .qm-sub-item .qm-sub-check { font-size:9px; color:#A0D585; width:12px; flex-shrink:0; }
+  .qm-flash { animation:qmflash .4s ease; }
+  @keyframes qmflash { 0%{background:rgba(160,213,133,.25)} 100%{background:transparent} }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="tag">Blender Addon · Documentation</div>
+    <div class="header-row">
+      <div>
+        <h1>Modeling<br><span>Toolkit</span></h1>
+        <div style="display:flex; align-items:center; gap:6px; margin-top:14px; flex-wrap:wrap;">
+          <div class="je-badge">JE ADD-ON · GUIDE</div>
+          <button class="theme-btn dark-btn active" id="theme-dark" onclick="setTheme('dark')"><span class="tb-dot"></span>DARK</button>
+          <button class="theme-btn light-btn" id="theme-light" onclick="setTheme('light')"><span class="tb-dot"></span>LIGHT</button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <nav class="nav">
+    <button class="nav-btn active" data-tab="start">Quick Start</button>
+    <button class="nav-btn" data-tab="panel">Panel</button>
+    <button class="nav-btn" data-tab="quickmenu">Quick Menu</button>
+    <button class="nav-btn" data-tab="shortcut">Shortcut</button>
+    <button class="nav-btn" data-tab="structure">Addon Structure</button>
+    <button class="nav-btn" data-tab="videos">Tutorial</button>
+    <button class="nav-btn" data-tab="faq">FAQ</button>
+  </nav>
+
+  <!-- ══ TAB: QUICK START ══ -->
+  <div class="section active" id="tab-start">
+    <div class="section-label">Cara Penggunaan</div>
+
+    <div class="card">
+      <div class="card-header">
+        <div class="step-num">01</div>
+        <div>
+          <h3>Aktifkan Panel di Panel Visibility</h3>
+          <p>Tekan <kbd>N</kbd> → tab <kbd>JE</kbd> → buka <strong>Panel Visibility</strong>, centang <strong>Modeling Toolkit</strong>. Panel muncul di bawahnya.</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-header">
+        <div class="step-num">02</div>
+        <div>
+          <h3>Cleanup Scene</h3>
+          <p>Buka section <strong>Cleanup</strong>, klik <strong>Unused Materials</strong> untuk hapus material tidak terpakai, atau <strong>Unused Empty</strong> untuk hapus empty yang tidak dipakai. Scene langsung bersih.</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-header">
+        <div class="step-num">03</div>
+        <div>
+          <h3>Mirror Tools</h3>
+          <p>Pilih axis (<strong>X / Y / Z</strong>), aktifkan <strong>Cursor Pivot Mode</strong> jika perlu. Klik <strong>Add Mirror</strong> untuk tambah modifier, atau <strong>Apply Mirror</strong> untuk apply ke mesh. Empty pivot terhapus otomatis.</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-header">
+        <div class="step-num">04</div>
+        <div>
+          <h3>Naming & Materials</h3>
+          <p>Isi field <strong>Prefix</strong>, klik <strong>Rename Objects</strong> atau <strong>Rename Materials</strong>. Objek dan material ter-rename dengan format terindeks. Klik <strong>Link Mat-Obj</strong> untuk transfer material ke semua selected.</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-header">
+        <div class="step-num">05</div>
+        <div>
+          <h3>Subdivision & Solidify</h3>
+          <p>Buka section <strong>Subdivision Tools</strong>, set level Viewport/Render atau klik <strong>Add Subsurf</strong> untuk semua selected sekaligus. Klik <strong>Smart Solidify</strong> — modifier otomatis masuk di atas Subdivision jika ada.</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-header">
+        <div class="step-num">06</div>
+        <div>
+          <h3>Akses Cepat via Quick Menu</h3>
+          <p>Tekan <kbd>D</kbd> di Viewport → buka <strong>Quick Menu</strong>. Semua fitur tersedia tanpa buka N-Panel. Hover untuk submenu, klik untuk eksekusi.</p>
+        </div>
+      </div>
+    </div>
+
+    <div style="margin-top:28px">
+      <div class="section-label">Fitur Utama</div>
+      <div class="grid2">
+        <div class="feat-card">
+          <div class="feat-icon">🧹</div>
+          <h4>Cleanup</h4>
+          <p>Hapus <code>Unused Materials</code> dan <code>Unused Empty</code> dari seluruh scene dalam satu klik — termasuk empty yang tidak dipakai sebagai parent, mirror pivot, atau constraint target.</p>
+        </div>
+        <div class="feat-card">
+          <div class="feat-icon">🪞</div>
+          <h4>Mirror Tools</h4>
+          <p>Tambah Mirror Modifier dengan pivot di 3D Cursor atau object origin. Empty pivot otomatis terhapus saat modifier di-apply atau dihapus — tidak meninggalkan sisa di scene.</p>
+        </div>
+        <div class="feat-card">
+          <div class="feat-icon">🔍</div>
+          <h4>Select & Convert</h4>
+          <p>Seleksi massal per tipe objek: All Cameras, All Lights, All Curves, All Meshes. Convert dua arah: To Mesh dan To Curve untuk active object.</p>
+        </div>
+        <div class="feat-card">
+          <div class="feat-icon">🏷️</div>
+          <h4>Naming & Materials</h4>
+          <p>Rename objects dan materials dengan format terindeks. Reset nama material ke default. Link material dari satu object ke semua selected lainnya.</p>
+        </div>
+        <div class="feat-card">
+          <div class="feat-icon">🔲</div>
+          <h4>Subdivision Tools</h4>
+          <p>Set level Viewport dan Render secara terpisah. Add Subsurf ke semua selected object sekaligus, atau Apply Subsurf untuk bake modifier ke mesh.</p>
+        </div>
+        <div class="feat-card">
+          <div class="feat-icon">📦</div>
+          <h4>Solidify Tools</h4>
+          <p>Smart Solidify otomatis memposisikan modifier di atas Subdivision Surface jika ada. Apply Solidify ke semua selected mesh sekaligus.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══ TAB: PANEL ══ -->
+  <div class="section" id="tab-panel">
+    <div class="section-label">Isi Panel</div>
+
+    <div class="panel-grid" style="display:grid; grid-template-columns:1fr 1.1fr; gap:16px; margin-bottom:20px; align-items:start;">
+      <!-- Panel Simulator -->
+      <div>
+        <div class="sim-label"><span class="dot-live"></span>JE · PANEL <span style="font-size:9px; color:var(--muted); margin-left:6px;">— interaktif</span></div>
+        <div class="bl-sidebar">
+          <div class="bl-inner">
+            <div class="bl-content">
+              <div class="bl-panel-block" style="border-top:none;">
+                <div class="bl-panel-head">
+                  <span>▼ Modeling Toolkit</span>
+                  <span style="font-size:9px;color:var(--bl-muted)">⋮⋮⋮</span>
+                </div>
+                <div class="bl-panel-body">
+
+                  <!-- 1. Cleanup -->
+                  <div class="bl-box ibl-section" id="ibl-cleanup" onclick="iblFocusSection('cleanup')">
+                    <div class="bl-section-head" id="sh-cleanup" onclick="event.stopPropagation(); iblFocusSection('cleanup')">
+                      <span class="caret">▼</span><span>Cleanup</span>
+                    </div>
+                    <div class="bl-collapsible" id="bc-cleanup" style="max-height:200px;">
+                      <div class="bl-btn-row">
+                        <div class="bl-btn" onclick="event.stopPropagation(); iblFlash(this,'Unused materials removed.')">Unused Materials</div>
+                        <div class="bl-btn" onclick="event.stopPropagation(); iblFlash(this,'Unused empties removed.')">Unused Empty</div>
+                      </div>
+                    </div>
+                  </div>
+
+                  <!-- 2. Mirror Tools -->
+                  <div class="bl-box ibl-section" id="ibl-mirror" onclick="iblFocusSection('mirror')">
+                    <div class="bl-section-head" id="sh-mirror" onclick="event.stopPropagation(); iblFocusSection('mirror')">
+                      <span class="caret">▼</span><span>Mirror Tools</span>
+                    </div>
+                    <div class="bl-collapsible" id="bc-mirror" style="max-height:200px;">
+                      <div class="bl-toggle-row" id="cursor-pivot-toggle" onclick="event.stopPropagation(); iblToggleBtn('cursor-pivot-toggle'); iblFocusSection('mirror')">
+                        <div class="bl-chk"></div><span>Enable Cursor Pivot Mode</span>
+                      </div>
+                      <div class="bl-axis-row">
+                        <div class="bl-axis on" id="axis-x" onclick="event.stopPropagation(); iblToggleAxis('x')">X</div>
+                        <div class="bl-axis" id="axis-y" onclick="event.stopPropagation(); iblToggleAxis('y')">Y</div>
+                        <div class="bl-axis" id="axis-z" onclick="event.stopPropagation(); iblToggleAxis('z')">Z</div>
+                      </div>
+                      <div class="bl-btn-row">
+                        <div class="bl-btn" onclick="event.stopPropagation(); iblFlash(this,'Mirror modifier added.')">+ Add Mirror</div>
+                        <div class="bl-btn" onclick="event.stopPropagation(); iblFlash(this,'Mirror applied.')">✓ Apply Mirror</div>
+                      </div>
+                    </div>
+                  </div>
+
+                  <!-- 3. Select & Convert -->
+                  <div class="bl-box ibl-section" id="ibl-select" onclick="iblFocusSection('select')">
+                    <div class="bl-section-head" id="sh-select" onclick="event.stopPropagation(); iblFocusSection('select')">
+                      <span class="caret">▼</span><span>Select &amp; Convert</span>
+                    </div>
+                    <div class="bl-collapsible" id="bc-select" style="max-height:200px;">
+                      <div class="bl-btn-row">
+                        <div class="bl-btn" onclick="event.stopPropagation(); iblFlash(this,'All cameras selected.')">All Cameras</div>
+                        <div class="bl-btn" onclick="event.stopPropagation(); iblFlash(this,'All lights selected.')">All Lights</div>
+                      </div>
+                      <div class="bl-btn-row">
+                        <div class="bl-btn" onclick="event.stopPropagation(); iblFlash(this,'All curves selected.')">All Curves</div>
+                        <div class="bl-btn" onclick="event.stopPropagation(); iblFlash(this,'All meshes selected.')">All Meshes</div>
+                      </div>
+                      <div class="bl-btn-row" style="margin-top:3px;">
+                        <div class="bl-btn" onclick="event.stopPropagation(); iblFlash(this,'Converted to Mesh.')">To Mesh</div>
+                        <div class="bl-btn" onclick="event.stopPropagation(); iblFlash(this,'Converted to Curve.')">To Curve</div>
+                      </div>
+                    </div>
+                  </div>
+
+                  <!-- 4. Naming & Materials -->
+                  <div class="bl-box ibl-section" id="ibl-naming" onclick="iblFocusSection('naming')">
+                    <div class="bl-section-head" id="sh-naming" onclick="event.stopPropagation(); iblFocusSection('naming')">
+                      <span class="caret">▼</span><span>Naming &amp; Materials</span>
+                    </div>
+                    <div class="bl-collapsible" id="bc-naming" style="max-height:200px;">
+                      <div class="bl-prefix-input" id="prefix-display">Prefix...</div>
+                      <div class="bl-btn-row">
+                        <div class="bl-btn" onclick="event.stopPropagation(); iblFlash(this,'Objects renamed.')">Rename Objects</div>
+                        <div class="bl-btn" onclick="event.stopPropagation(); iblFlash(this,'Materials renamed.')">Rename Materials</div>
+                      </div>
+                      <div class="bl-btn-row">
+                        <div class="bl-btn" onclick="event.stopPropagation(); iblFlash(this,'Materials reset.')">Reset Mat</div>
+                        <div class="bl-btn" onclick="event.stopPropagation(); iblFlash(this,'Materials linked.')">Link Mat-Obj</div>
+                      </div>
+                    </div>
+                  </div>
+
+                  <!-- 5. Subdivision Tools -->
+                  <div class="bl-box ibl-section" id="ibl-subdivision" onclick="iblFocusSection('subdivision')">
+                    <div class="bl-section-head" id="sh-subdivision" onclick="event.stopPropagation(); iblFocusSection('subdivision')">
+                      <span class="caret">▼</span><span>Subdivision Tools</span>
+                    </div>
+                    <div class="bl-collapsible" id="bc-subdivision" style="max-height:200px;">
+                      <div class="bl-btn-row">
+                        <div class="bl-btn" style="cursor:default; flex:none; padding:3px 8px; font-size:9px; color:var(--bl-muted);">Viewport</div>
+                        <div class="bl-val" style="flex:1;">2</div>
+                        <div class="bl-btn" style="cursor:default; flex:none; padding:3px 8px; font-size:9px; color:var(--bl-muted);">Render</div>
+                        <div class="bl-val" style="flex:1;">4</div>
+                      </div>
+                      <div class="bl-btn-row">
+                        <div class="bl-btn" onclick="event.stopPropagation(); iblFlash(this,'Subsurf added.')">+ Add Subsurf</div>
+                        <div class="bl-btn" onclick="event.stopPropagation(); iblFlash(this,'Subsurf applied.')">✓ Apply Subsurf</div>
+                      </div>
+                    </div>
+                  </div>
+
+                  <!-- 6. Solidify Tools -->
+                  <div class="bl-box ibl-section" id="ibl-solidify" onclick="iblFocusSection('solidify')">
+                    <div class="bl-section-head" id="sh-solidify" onclick="event.stopPropagation(); iblFocusSection('solidify')">
+                      <span class="caret">▼</span><span>Solidify Tools</span>
+                    </div>
+                    <div class="bl-collapsible" id="bc-solidify" style="max-height:200px;">
+                      <div class="bl-btn-row">
+                        <div class="bl-btn" onclick="event.stopPropagation(); iblFlash(this,'Solidify added.')">+ Add Solidify</div>
+                        <div class="bl-btn" onclick="event.stopPropagation(); iblFlash(this,'✓ Solidify applied.')">✓ Apply Solidify</div>
+                      </div>
+                    </div>
+                  </div>
+
+                </div>
+              </div>
+            </div>
+            <div class="bl-tab-col">
+              <button class="bl-tab-btn">Tool</button>
+              <button class="bl-tab-btn">View</button>
+              <button class="bl-tab-btn">Shortcut</button>
+              <button class="bl-tab-btn">Guide</button>
+              <button class="bl-tab-btn active">JE</button>
+            </div>
+          </div>
+        </div>
+        <!-- toast -->
+        <div id="ibl-toast" style="display:none; margin-top:8px; font-family:'Space Mono',monospace; font-size:9px; letter-spacing:.08em; padding:7px 12px; border-radius:3px; background:rgba(160,213,133,.12); border:1px solid rgba(160,213,133,.35); color:var(--accent);"></div>
+      </div>
+
+      <!-- Info Panel -->
+      <div>
+        <div class="sim-label" style="margin-bottom:10px;"><span style="font-family:'Space Mono',monospace; font-size:10px; letter-spacing:.14em; text-transform:uppercase; color:var(--muted);">Info</span></div>
+        <div style="background:var(--surface); border:1px solid var(--border); border-radius:4px; overflow:hidden;">
+          <div style="padding:10px 16px 8px; border-bottom:1px solid var(--border); font-family:'Space Mono',monospace; font-size:9px; letter-spacing:.15em; text-transform:uppercase; color:var(--muted);">Keterangan Bagian</div>
+
+          <div class="sp-acc" id="info-cleanup">
+            <div class="sp-acc-head" onclick="spToggle('info-cleanup'); iblFocusSection('cleanup')">
+              <span class="sp-acc-icon">🧹</span><span class="sp-acc-title">Cleanup</span><span class="sp-acc-chevron">▼</span>
+            </div>
+            <div class="sp-acc-body">Hapus <strong>Unused Materials</strong> — semua material tanpa user dan tanpa fake user dihapus dari scene. <strong>Unused Empty</strong> menghapus empty object yang tidak dipakai sebagai parent, mirror pivot (<code>AutoMirrorPivot</code>), atau constraint target.</div>
+          </div>
+
+          <div class="sp-acc" id="info-mirror">
+            <div class="sp-acc-head" onclick="spToggle('info-mirror'); iblFocusSection('mirror')">
+              <span class="sp-acc-icon">🪞</span><span class="sp-acc-title">Mirror Tools</span><span class="sp-acc-chevron">▼</span>
+            </div>
+            <div class="sp-acc-body"><strong>Cursor Pivot Mode ON</strong>: pivot di posisi 3D Cursor, tanpa parent. <strong>OFF</strong>: pivot di object origin, empty di-parent ke object. Pilih axis <strong>X/Y/Z</strong> sebelum Add Mirror. Empty pivot bernama <code>AutoMirrorPivot</code> dihapus otomatis saat modifier di-apply atau dihapus.</div>
+          </div>
+
+          <div class="sp-acc" id="info-select">
+            <div class="sp-acc-head" onclick="spToggle('info-select'); iblFocusSection('select')">
+              <span class="sp-acc-icon">🔍</span><span class="sp-acc-title">Select &amp; Convert</span><span class="sp-acc-chevron">▼</span>
+            </div>
+            <div class="sp-acc-body">Seleksi massal per tipe: <code>All Cameras</code>, <code>All Lights</code>, <code>All Curves</code>, <code>All Meshes</code> — deselect semua dulu lalu pilih sesuai tipe. Convert: <code>To Mesh</code> dan <code>To Curve</code> bekerja pada active object menggunakan <code>bpy.ops.object.convert</code>.</div>
+          </div>
+
+          <div class="sp-acc" id="info-naming">
+            <div class="sp-acc-head" onclick="spToggle('info-naming'); iblFocusSection('naming')">
+              <span class="sp-acc-icon">🏷️</span><span class="sp-acc-title">Naming &amp; Materials</span><span class="sp-acc-chevron">▼</span>
+            </div>
+            <div class="sp-acc-body"><strong>Rename Objects</strong>: rename selected objects dengan format <code>01_PREFIX</code>. <strong>Rename Materials</strong>: rename material dari selected objects. <strong>Reset Mat</strong>: reset nama ke <code>Material</code>, <code>Material.001</code>, dst. <strong>Link Mat-Obj</strong>: transfer material dari active ke semua selected via <code>make_links_data</code>.</div>
+          </div>
+
+          <div class="sp-acc" id="info-subdivision">
+            <div class="sp-acc-head" onclick="spToggle('info-subdivision'); iblFocusSection('subdivision')">
+              <span class="sp-acc-icon">🔲</span><span class="sp-acc-title">Subdivision Tools</span><span class="sp-acc-chevron">▼</span>
+            </div>
+            <div class="sp-acc-body">Set level <strong>Viewport</strong> (default 2) dan <strong>Render</strong> (default 4) secara terpisah. <strong>Add Subsurf</strong> menambah modifier ke semua selected mesh. <strong>Apply Subsurf</strong> men-apply semua Subdivision Surface modifier dari selected objects.</div>
+          </div>
+
+          <div class="sp-acc" id="info-solidify" style="border-bottom:none;">
+            <div class="sp-acc-head" onclick="spToggle('info-solidify'); iblFocusSection('solidify')">
+              <span class="sp-acc-icon">📦</span><span class="sp-acc-title">Solidify Tools</span><span class="sp-acc-chevron">▼</span>
+            </div>
+            <div class="sp-acc-body"><strong>Add Solidify</strong> (Smart): otomatis hapus solidify lama, buat baru dengan mode <code>EXTRUDE</code>, dan pindahkan di atas Subdivision Surface jika ada — agar urutan modifier benar. <strong>Apply Solidify</strong> men-apply semua Solidify modifier dari selected mesh.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══ TAB: QUICK MENU ══ -->
+  <div class="section" id="tab-quickmenu">
+    <!-- Demo interaktif Quick Menu -->
+    <div class="section-label">Simulasi — Coba Quick Menu</div>
+    <style>
+      .iqdemo-wrap { background:var(--surface); border:1px solid var(--border); border-radius:4px; padding:24px 28px; margin-bottom:20px; }
+      .iqdemo-hint { font-family:'Space Mono',monospace; font-size:10px; color:var(--muted); margin-bottom:18px; display:flex; align-items:center; gap:8px; }
+      .iqbtn { font-family:'Space Mono',monospace; font-size:11px; letter-spacing:.1em; background:rgba(255,169,90,.1); border:1px solid rgba(255,169,90,.4); color:var(--orange); padding:11px 28px; border-radius:3px; cursor:pointer; transition:all .2s; display:inline-flex; align-items:center; gap:10px; }
+      .iqbtn:hover { background:rgba(255,169,90,.2); }
+
+      /* popup container */
+      .iq-popup-area { position:relative; margin-top:20px; display:none; }
+      .iq-popup-area.open { display:block; }
+
+      /* main popup — Blender dark style */
+      .iq-popup {
+        background:#1c1c1c;
+        border:1px solid #6a3a1a;
+        border-radius:4px;
+        width:220px;
+        box-shadow:0 12px 40px rgba(0,0,0,.8);
+        font-family:'Poppins',sans-serif;
+        font-size:13px;
+        overflow:visible;
+        position:relative;
+        user-select:none;
+      }
+      .iq-popup-title {
+        padding:7px 12px 6px;
+        font-size:11px;
+        color:#aaa;
+        border-bottom:1px solid #2a2a2a;
+        font-family:'Space Mono',monospace;
+        letter-spacing:.08em;
+      }
+      .iq-row {
+        display:flex;
+        align-items:center;
+        gap:10px;
+        padding:7px 12px;
+        color:#d4d4d4;
+        cursor:pointer;
+        border-bottom:1px solid #161616;
+        position:relative;
+        transition:background .1s;
+      }
+      .iq-row:last-child { border-bottom:none; }
+      .iq-row:hover, .iq-row.hovered {
+        background:rgba(255,169,90,.15);
+        color:#e8e8e8;
+      }
+      .iq-row svg { flex-shrink:0; opacity:.8; }
+      .iq-row:hover svg, .iq-row.hovered svg { opacity:1; }
+      .iq-row-label { flex:1; }
+      .iq-arrow { font-size:10px; color:#777; margin-left:auto; }
+      .iq-row:hover .iq-arrow, .iq-row.hovered .iq-arrow { color:#FFA95A; }
+
+      /* submenu */
+      .iq-sub {
+        position:absolute;
+        left:221px;
+        top:0;
+        background:#1c1c1c;
+        border:1px solid #6a3a1a;
+        border-radius:4px;
+        min-width:210px;
+        box-shadow:0 8px 28px rgba(0,0,0,.7);
+        font-family:'Poppins',sans-serif;
+        font-size:13px;
+        display:none;
+        overflow:visible;
+        z-index:50;
+      }
+      .iq-sub.open { display:block; }
+      .iq-sub-item {
+        display:flex;
+        align-items:center;
+        gap:10px;
+        padding:7px 12px;
+        color:#d4d4d4;
+        cursor:pointer;
+        border-bottom:1px solid #161616;
+        transition:background .1s;
+      }
+      .iq-sub-item:last-child { border-bottom:none; }
+      .iq-sub-item:hover { background:rgba(255,169,90,.15); color:#e8e8e8; }
+      .iq-sub-sep { height:1px; background:#2a2a2a; margin:2px 0; }
+      .iq-sub-check { width:14px; font-size:11px; color:#FFA95A; flex-shrink:0; }
+      .iq-sub-item svg { flex-shrink:0; opacity:.75; }
+      .iq-sub-item:hover svg { opacity:1; }
+
+      .iq-toast { font-family:'Space Mono',monospace; font-size:10px; color:var(--orange); margin-top:14px; min-height:16px; letter-spacing:.06em; display:none; }
+      .iq-toast.show { display:block; }
+    </style>
+
+    <div class="iqdemo-wrap" style="position:relative; min-height:480px; padding:0; overflow:visible; background:#181818; border-radius:4px;">
+
+      <!-- Blender Viewport Background -->
+      <svg style="position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:0;border-radius:4px;overflow:hidden;" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 480" preserveAspectRatio="xMidYMid slice">
+        <defs>
+          <pattern id="vp-dots-sm" width="20" height="20" patternUnits="userSpaceOnUse">
+            <circle cx="20" cy="20" r=".7" fill="#262626"/>
+          </pattern>
+          <pattern id="vp-dots-lg" width="100" height="100" patternUnits="userSpaceOnUse">
+            <circle cx="100" cy="100" r="1.2" fill="#2e2e2e"/>
+          </pattern>
+        </defs>
+        <rect width="900" height="480" fill="#181818"/>
+        <rect width="900" height="480" fill="url(#vp-dots-sm)"/>
+        <rect width="900" height="480" fill="url(#vp-dots-lg)"/>
+        <!-- center axis lines -->
+        <line x1="450" y1="0" x2="450" y2="480" stroke="#222" stroke-width="1"/>
+        <line x1="0" y1="240" x2="900" y2="240" stroke="#222" stroke-width="1"/>
+
+        <!--
+          Isometric cube centered at ~(580, 240)
+          Using isometric projection: x' = (x-z)*cos30, y' = (x+z)*sin30 - y
+          Front face (bottom-left), right face (bottom-right), top face (top)
+
+          Cube size: 110 units
+          Center: cx=580, cy=250
+
+          8 vertices of unit cube mapped to isometric:
+          s = 110 (half-size), iso scale factors:
+            dx = s * cos(30) ≈ s * 0.866
+            dy = s * sin(30) ≈ s * 0.5
+            dv = s (vertical)
+
+          Points (cx, cy as center of cube):
+          A = top-front-left    = cx - dx,       cy - dy - dv  → 580-95, 250-55-110 = 485, 85
+          B = top-front-right   = cx + dx,       cy - dy - dv  → 580+95, 250-55-110 = 675, 85
+          C = top-back-right    = cx,             cy - 2*dy - dv → 580, 250-110-110 = 580, 30
+          D = top-back-left     = cx - 2*dx,     cy - 2*dy - dv → wait, simpler 6-point iso
+
+          Standard isometric 6-point layout, cube size S=110, center (580,250):
+          Top face:    T  = (580, 140)  — topmost
+                       TR = (580+95, 195)
+                       TL = (580-95, 195)
+          Bottom face: BL = (580-95, 305)
+                       BR = (580+95, 305)
+                       B  = (580, 360)  — bottommost
+        -->
+
+        <!-- Top face (lightest) -->
+        <polygon points="580,138 675,193 580,248 485,193" fill="none" stroke="#3a3a3a" stroke-width="1.3"/>
+        <!-- Right face -->
+        <polygon points="675,193 580,248 580,358 675,303" fill="none" stroke="#303030" stroke-width="1.2"/>
+        <!-- Left face -->
+        <polygon points="485,193 580,248 580,358 485,303" fill="none" stroke="#2a2a2a" stroke-width="1.1"/>
+
+        <!-- Selected top-left edge orange -->
+        <line x1="485" y1="193" x2="580" y2="138" stroke="rgba(255,169,90,.6)" stroke-width="1.8"/>
+
+        <!-- All 6 corner vertices -->
+        <circle cx="580" cy="138" r="3"   fill="#444"/>
+        <circle cx="675" cy="193" r="3"   fill="#444"/>
+        <circle cx="580" cy="248" r="3"   fill="#444"/>
+        <circle cx="485" cy="193" r="3.5" fill="rgba(255,169,90,.75)"/>
+        <circle cx="580" cy="358" r="3"   fill="#444"/>
+        <circle cx="675" cy="303" r="3"   fill="#444"/>
+        <circle cx="485" cy="303" r="3"   fill="#444"/>
+
+        <!-- Origin cross at center -->
+        <circle cx="450" cy="240" r="3" fill="none" stroke="#2e2e2e" stroke-width="1"/>
+        <line x1="443" y1="240" x2="457" y2="240" stroke="#2e2e2e" stroke-width="1"/>
+        <line x1="450" y1="233" x2="450" y2="247" stroke="#2e2e2e" stroke-width="1"/>
+      </svg>
+
+      <!-- Controls layer -->
+      <div style="position:relative; z-index:1; padding:28px 0 0 80px;">
+      <button class="iqbtn" id="iq-open-btn" onclick="iqToggle()">
+        ▶ Buka Quick Menu <kbd style="margin-left:4px; background:rgba(255,169,90,.15); border:1px solid rgba(255,169,90,.3); border-bottom:2px solid rgba(255,169,90,.3); padding:3px 9px; border-radius:3px; color:var(--orange); font-family:'Space Mono',monospace; font-size:12px;">D</kbd>
+      </button>
+
+      <div class="iq-popup-area" id="iq-popup-area">
+        <div class="iq-popup" id="iq-popup">
+          <div class="iq-popup-title">Quick Menu</div>
+
+          <!-- Cleanup -->
+          <div class="iq-row" id="iqr-cleanup" onmouseenter="iqHover('cleanup')" onmouseleave="iqLeave('cleanup')">
+            <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><rect x="5" y="2" width="6" height="1.5" rx=".5" fill="#ccc"/><rect x="3" y="4" width="10" height="1" rx=".5" fill="#ccc"/><path d="M4 5.5l.8 8h6.4l.8-8H4z" stroke="#ccc" stroke-width="1" fill="none"/><line x1="6.5" y1="7" x2="6.5" y2="12" stroke="#ccc" stroke-width="1"/><line x1="9.5" y1="7" x2="9.5" y2="12" stroke="#ccc" stroke-width="1"/></svg>
+            <span class="iq-row-label">Cleanup</span>
+            <span class="iq-arrow">▶</span>
+            <div class="iq-sub" id="iq-sub-cleanup">
+              <div class="iq-sub-item" onclick="iqAct('Unused Materials dihapus.')">
+                <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><rect x="5" y="2" width="6" height="1.5" rx=".5" fill="#ccc"/><rect x="3" y="4" width="10" height="1" rx=".5" fill="#ccc"/><path d="M4 5.5l.8 8h6.4l.8-8H4z" stroke="#ccc" stroke-width="1" fill="none"/><line x1="6.5" y1="7" x2="6.5" y2="12" stroke="#ccc" stroke-width="1"/><line x1="9.5" y1="7" x2="9.5" y2="12" stroke="#ccc" stroke-width="1"/></svg>
+                <span class="iq-sub-check"></span><span><u>U</u>nused Materials</span>
+              </div>
+              <div class="iq-sub-item" onclick="iqAct('Unused Empty dihapus.')">
+                <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><rect x="5" y="2" width="6" height="1.5" rx=".5" fill="#ccc"/><rect x="3" y="4" width="10" height="1" rx=".5" fill="#ccc"/><path d="M4 5.5l.8 8h6.4l.8-8H4z" stroke="#ccc" stroke-width="1" fill="none"/><line x1="6.5" y1="7" x2="6.5" y2="12" stroke="#ccc" stroke-width="1"/><line x1="9.5" y1="7" x2="9.5" y2="12" stroke="#ccc" stroke-width="1"/></svg>
+                <span class="iq-sub-check"></span><span>Unused <u>E</u>mpty</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Select & Convert -->
+          <div class="iq-row" id="iqr-select" onmouseenter="iqHover('select')" onmouseleave="iqLeave('select')">
+            <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><circle cx="8" cy="8" r="5.5" stroke="#ccc" stroke-width="1.2"/><path d="M8 3v2M8 11v2M3 8h2M11 8h2" stroke="#ccc" stroke-width="1.2" stroke-linecap="round"/><circle cx="8" cy="8" r="1.5" fill="#ccc"/></svg>
+            <span class="iq-row-label">Select &amp; Convert</span>
+            <span class="iq-arrow">▶</span>
+            <div class="iq-sub" id="iq-sub-select">
+              <div class="iq-sub-item" onclick="iqAct('Semua Camera dipilih.')">
+                <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><rect x="2" y="4" width="9" height="8" rx="1.5" stroke="#ccc" stroke-width="1.1"/><path d="M11 6.5l3-2v7l-3-2V6.5z" stroke="#ccc" stroke-width="1.1" stroke-linejoin="round"/></svg>
+                <span class="iq-sub-check"></span><span><u>A</u>ll Cameras</span>
+              </div>
+              <div class="iq-sub-item" onclick="iqAct('Semua Light dipilih.')">
+                <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><circle cx="8" cy="6.5" r="3" stroke="#ccc" stroke-width="1.1"/><path d="M8 10v3M5 13h6" stroke="#ccc" stroke-width="1.1" stroke-linecap="round"/><path d="M3.5 4L4.5 5M12.5 4L11.5 5M2 7h1M13 7h1" stroke="#ccc" stroke-width="1" stroke-linecap="round"/></svg>
+                <span class="iq-sub-check"></span><span>All <u>L</u>ights</span>
+              </div>
+              <div class="iq-sub-item" onclick="iqAct('Semua Curve dipilih.')">
+                <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M2 12 C4 4, 12 4, 14 12" stroke="#ccc" stroke-width="1.3" fill="none" stroke-linecap="round"/><circle cx="2" cy="12" r="1.2" fill="#ccc"/><circle cx="14" cy="12" r="1.2" fill="#ccc"/></svg>
+                <span class="iq-sub-check"></span><span>All <u>C</u>urves</span>
+              </div>
+              <div class="iq-sub-item" onclick="iqAct('Semua Mesh dipilih.')">
+                <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><rect x="2" y="2" width="12" height="12" rx="1" stroke="#ccc" stroke-width="1.1"/><line x1="2" y1="8" x2="14" y2="8" stroke="#ccc" stroke-width="1"/><line x1="8" y1="2" x2="8" y2="14" stroke="#ccc" stroke-width="1"/></svg>
+                <span class="iq-sub-check"></span><span>All <u>M</u>eshes</span>
+              </div>
+              <div class="iq-sub-sep"></div>
+              <div class="iq-sub-item" onclick="iqAct('Dikonversi ke Mesh.')">
+                <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><rect x="2" y="2" width="12" height="12" rx="1" stroke="#ccc" stroke-width="1.1"/><line x1="2" y1="8" x2="14" y2="8" stroke="#ccc" stroke-width="1"/><line x1="8" y1="2" x2="8" y2="14" stroke="#ccc" stroke-width="1"/></svg>
+                <span class="iq-sub-check"></span><span>To Mesh</span>
+              </div>
+              <div class="iq-sub-item" onclick="iqAct('Dikonversi ke Curve.')">
+                <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M2 12 C4 4, 12 4, 14 12" stroke="#ccc" stroke-width="1.3" fill="none" stroke-linecap="round"/><circle cx="2" cy="12" r="1.2" fill="#ccc"/><circle cx="14" cy="12" r="1.2" fill="#ccc"/></svg>
+                <span class="iq-sub-check"></span><span>To Curve</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Mirror Tools -->
+          <div class="iq-row" id="iqr-mirror" onmouseenter="iqHover('mirror')" onmouseleave="iqLeave('mirror')">
+            <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M8 2v12" stroke="#ccc" stroke-width="1.2" stroke-dasharray="2 1.5" stroke-linecap="round"/><path d="M2 5l4 3-4 3" stroke="#ccc" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/><path d="M14 5l-4 3 4 3" stroke="#ccc" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            <span class="iq-row-label">Mirror Tools</span>
+            <span class="iq-arrow">▶</span>
+            <div class="iq-sub" id="iq-sub-mirror" style="overflow:visible;">
+              <div class="iq-sub-item" id="iq-mirror-item" style="position:relative;" onmouseenter="iqShowMirrorPreview()" onmouseleave="iqHideMirrorPreview()">
+                <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M8 2v12" stroke="#ccc" stroke-width="1.2" stroke-dasharray="2 1.5" stroke-linecap="round"/><path d="M2 5l4 3-4 3" stroke="#ccc" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/><path d="M14 5l-4 3 4 3" stroke="#ccc" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                <span class="iq-sub-check"></span><span>Open Mirror Tools</span>
+
+                <!-- Mirror Tools Preview Panel -->
+                <div id="iq-mirror-preview" style="
+                  display:none;
+                  position:absolute;
+                  left:100%;
+                  top:-140px;
+                  margin-left:6px;
+                  width:230px;
+                  background:#1c1c1c;
+                  border:1px solid #6a3a1a;
+                  border-radius:6px;
+                  box-shadow:0 12px 40px rgba(0,0,0,.85);
+                  font-family:'Poppins',sans-serif;
+                  font-size:12px;
+                  padding:12px;
+                  z-index:999;
+                  pointer-events:none;
+                ">
+                  <!-- Cursor Pivot Mode button -->
+                  <div style="
+                    background:#2a1a0e;
+                    border:1px solid #7a4a1a;
+                    border-radius:4px;
+                    padding:8px 12px;
+                    text-align:center;
+                    color:#d0c0b0;
+                    font-size:12px;
+                    margin-bottom:14px;
+                    letter-spacing:.01em;
+                  ">Enable Cursor Pivot Mode</div>
+
+                  <!-- Select Axis label -->
+                  <div style="color:#aaa; font-size:11px; margin-bottom:8px;">Select Axis:</div>
+
+                  <!-- Axis buttons -->
+                  <div style="display:grid; grid-template-columns:1fr 1fr 1fr; gap:4px; margin-bottom:12px;">
+                    <div style="
+                      background:rgba(255,169,90,.25);
+                      border:1px solid #FFA95A;
+                      border-radius:3px;
+                      padding:6px 0;
+                      text-align:center;
+                      color:#FFA95A;
+                      font-size:12px;
+                      font-weight:600;
+                    ">X</div>
+                    <div style="
+                      background:#2a2a1e;
+                      border:1px solid #3a3a28;
+                      border-radius:3px;
+                      padding:6px 0;
+                      text-align:center;
+                      color:#888;
+                      font-size:12px;
+                    ">Y</div>
+                    <div style="
+                      background:#2a2a1e;
+                      border:1px solid #3a3a28;
+                      border-radius:3px;
+                      padding:6px 0;
+                      text-align:center;
+                      color:#888;
+                      font-size:12px;
+                    ">Z</div>
+                  </div>
+
+                  <!-- Add Mirror button -->
+                  <div style="
+                    display:flex;
+                    align-items:center;
+                    justify-content:center;
+                    gap:8px;
+                    background:#2a2a1e;
+                    border:1px solid #3a3a28;
+                    border-radius:3px;
+                    padding:7px 12px;
+                    color:#bbb;
+                    font-size:12px;
+                    margin-bottom:5px;
+                  ">
+                    <span style="font-size:15px; color:#aaa; line-height:1;">+</span>
+                    <span>Add Mirror</span>
+                  </div>
+
+                  <!-- Apply Mirror button -->
+                  <div style="
+                    display:flex;
+                    align-items:center;
+                    justify-content:center;
+                    gap:8px;
+                    background:#2a2a1e;
+                    border:1px solid #3a3a28;
+                    border-radius:3px;
+                    padding:7px 12px;
+                    color:#bbb;
+                    font-size:12px;
+                  ">
+                    <span style="font-size:13px; color:#FFA95A; line-height:1;">✓</span>
+                    <span>Apply Mirror</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Subdivision Tools -->
+          <div class="iq-row" id="iqr-subsurf" onmouseenter="iqHover('subsurf')" onmouseleave="iqLeave('subsurf')">
+            <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><rect x="2" y="2" width="5" height="5" rx=".8" stroke="#ccc" stroke-width="1.1"/><rect x="9" y="2" width="5" height="5" rx=".8" stroke="#ccc" stroke-width="1.1"/><rect x="2" y="9" width="5" height="5" rx=".8" stroke="#ccc" stroke-width="1.1"/><rect x="9" y="9" width="5" height="5" rx=".8" stroke="#ccc" stroke-width="1.1"/></svg>
+            <span class="iq-row-label">Subdivision Tools</span>
+            <span class="iq-arrow">▶</span>
+            <div class="iq-sub" id="iq-sub-subsurf">
+              <div class="iq-sub-item" onclick="iqAct('Subdivision modifier ditambahkan.')">
+                <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><rect x="2" y="2" width="5" height="5" rx=".8" stroke="#ccc" stroke-width="1.1"/><rect x="9" y="2" width="5" height="5" rx=".8" stroke="#ccc" stroke-width="1.1"/><rect x="2" y="9" width="5" height="5" rx=".8" stroke="#ccc" stroke-width="1.1"/><rect x="9" y="9" width="5" height="5" rx=".8" stroke="#ccc" stroke-width="1.1"/></svg>
+                <span class="iq-sub-check"></span><span><u>A</u>dd Subdivision</span>
+              </div>
+              <div class="iq-sub-item" onclick="iqAct('Subdivision diterapkan.')">
+                <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><rect x="2" y="2" width="5" height="5" rx=".8" stroke="#ccc" stroke-width="1.1"/><rect x="9" y="2" width="5" height="5" rx=".8" stroke="#ccc" stroke-width="1.1"/><rect x="2" y="9" width="5" height="5" rx=".8" stroke="#ccc" stroke-width="1.1"/><rect x="9" y="9" width="5" height="5" rx=".8" stroke="#ccc" stroke-width="1.1"/></svg>
+                <span class="iq-sub-check" style="color:#A0D585;">✓</span><span>Apply <u>S</u>ubdivision</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Solidify Tools -->
+          <div class="iq-row" id="iqr-solidify" onmouseenter="iqHover('solidify')" onmouseleave="iqLeave('solidify')">
+            <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><rect x="2" y="5" width="12" height="6" rx="1" stroke="#ccc" stroke-width="1.1"/><rect x="3.5" y="3.5" width="9" height="9" rx="1" stroke="#ccc" stroke-width="1" stroke-dasharray="1.5 1.5"/></svg>
+            <span class="iq-row-label">Solidify Tools</span>
+            <span class="iq-arrow">▶</span>
+            <div class="iq-sub" id="iq-sub-solidify">
+              <div class="iq-sub-item" onclick="iqAct('Solidify modifier ditambahkan.')">
+                <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><rect x="2" y="5" width="12" height="6" rx="1" stroke="#ccc" stroke-width="1.1"/><rect x="3.5" y="3.5" width="9" height="9" rx="1" stroke="#ccc" stroke-width="1" stroke-dasharray="1.5 1.5"/></svg>
+                <span class="iq-sub-check"></span><span><u>A</u>dd Solidify</span>
+              </div>
+              <div class="iq-sub-item" onclick="iqAct('Solidify diterapkan.')">
+                <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><rect x="2" y="5" width="12" height="6" rx="1" stroke="#ccc" stroke-width="1.1"/><rect x="3.5" y="3.5" width="9" height="9" rx="1" stroke="#ccc" stroke-width="1" stroke-dasharray="1.5 1.5"/></svg>
+                <span class="iq-sub-check" style="color:#A0D585;">✓</span><span>Apply Solidify</span>
+              </div>
+            </div>
+          </div>
+
+        </div><!-- end iq-popup -->
+      </div><!-- end iq-popup-area -->
+
+      <div class="iq-toast" id="iq-toast"></div>
+      </div><!-- end controls layer -->
+    </div>
+
+    <script>
+    (function(){
+      var open = false;
+      var activeKey = null;
+
+      window.iqToggle = function(){
+        open = !open;
+        var area = document.getElementById('iq-popup-area');
+        var btn  = document.getElementById('iq-open-btn');
+        if(open){
+          area.classList.add('open');
+          btn.textContent = '';
+          btn.innerHTML = '✕ Tutup Quick Menu';
+          iqCloseAllSub();
+        } else {
+          area.classList.remove('open');
+          btn.innerHTML = '▶ Buka Quick Menu <kbd style="margin-left:4px;background:rgba(255,169,90,.15);border:1px solid rgba(255,169,90,.3);border-bottom:2px solid rgba(255,169,90,.3);padding:3px 9px;border-radius:3px;color:var(--orange);font-family:Space Mono,monospace;font-size:12px;">D</kbd>';
+          iqCloseAllSub();
+        }
+      };
+
+      function iqCloseAllSub(){
+        ['cleanup','select','mirror','subsurf','solidify'].forEach(function(k){
+          var s = document.getElementById('iq-sub-' + k);
+          var r = document.getElementById('iqr-' + k);
+          if(s) s.classList.remove('open');
+          if(r) r.classList.remove('hovered');
+        });
+        activeKey = null;
+      }
+
+      window.iqHover = function(key){
+        iqCloseAllSub();
+        activeKey = key;
+        var s = document.getElementById('iq-sub-' + key);
+        var r = document.getElementById('iqr-' + key);
+        if(s) s.classList.add('open');
+        if(r) r.classList.add('hovered');
+      };
+
+      window.iqLeave = function(key){
+        // hanya tutup jika mouse tidak masuk ke submenu
+        setTimeout(function(){
+          var s = document.getElementById('iq-sub-' + key);
+          if(s && !s.matches(':hover')){
+            s.classList.remove('open');
+            var r = document.getElementById('iqr-' + key);
+            if(r) r.classList.remove('hovered');
+            if(activeKey === key) activeKey = null;
+          }
+        }, 80);
+      };
+
+      window.iqShowMirrorPreview = function(){
+        var el = document.getElementById('iq-mirror-preview');
+        if(el) el.style.display = 'block';
+      };
+
+      window.iqHideMirrorPreview = function(){
+        var el = document.getElementById('iq-mirror-preview');
+        if(el) el.style.display = 'none';
+      };
+
+      window.iqAct = function(msg){
+        var t = document.getElementById('iq-toast');
+        t.textContent = '✓ ' + msg;
+        t.classList.add('show');
+        clearTimeout(window._iqToastTimer);
+        window._iqToastTimer = setTimeout(function(){ t.classList.remove('show'); }, 3000);
+        iqCloseAllSub();
+        open = false;
+        document.getElementById('iq-popup-area').classList.remove('open');
+        var btn = document.getElementById('iq-open-btn');
+        btn.innerHTML = '▶ Buka Quick Menu <kbd style="margin-left:4px;background:rgba(255,169,90,.15);border:1px solid rgba(255,169,90,.3);border-bottom:2px solid rgba(255,169,90,.3);padding:3px 9px;border-radius:3px;color:var(--orange);font-family:Space Mono,monospace;font-size:12px;">D</kbd>';
+      };
+    })();
+    </script>
+
+    <!-- Section detail per fitur -->
+    <div class="section-label">Struktur Menu</div>
+    <div class="grid2" style="margin-bottom:0;">
+      <div class="feat-card">
+        <h4>Cleanup</h4>
+        <p>Submenu: <code>Unused Materials</code>, <code>Unused Empty</code>. Langsung eksekusi tanpa konfirmasi.</p>
+      </div>
+      <div class="feat-card">
+        <h4>Select &amp; Convert</h4>
+        <p>Submenu: <code>All Cameras</code>, <code>All Lights</code>, <code>All Curves</code>, <code>All Meshes</code>, separator, <code>To Mesh</code>, <code>To Curve</code>.</p>
+      </div>
+      <div class="feat-card">
+        <h4>Mirror Tools</h4>
+        <p>Submenu: <code>Open Mirror Tools</code> — membuka popup Mirror Tools lengkap dengan toggle axis dan pivot mode.</p>
+      </div>
+      <div class="feat-card">
+        <h4>Subdivision Tools</h4>
+        <p>Submenu: <code>Add Subdivision</code>, <code>Apply Subdivision</code>. Cepat tanpa perlu set level dari menu.</p>
+      </div>
+      <div class="feat-card">
+        <h4>Solidify Tools</h4>
+        <p>Submenu: <code>Add Solidify</code> (Smart), <code>Apply Solidify</code>. Smart Solidify otomatis atur posisi modifier.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══ TAB: SHORTCUT ══ -->
+  <div class="section" id="tab-shortcut">
+    <div class="section-label">Keyboard Shortcuts</div>
+    <div class="card" style="padding:0; overflow:hidden;">
+      <table class="shortcut-table">
+        <tr>
+          <td><kbd>N</kbd></td>
+          <td>Toggle N-Panel. Tab <strong>JE</strong> berisi panel Modeling Toolkit.</td>
+        </tr>
+        <tr>
+          <td><kbd>D</kbd></td>
+          <td>Buka <strong>Quick Menu</strong> di posisi mouse — akses cepat semua fitur dari Viewport. Aktif di Object Mode dan Edit Mode.</td>
+        </tr>
+      </table>
+    </div>
+
+    <div class="section-label" style="margin-top:28px;">Catatan Shortcut</div>
+    <div class="card">
+      <p>Shortcut <kbd>D</kbd> didaftarkan via keymap <code>3D View</code> saat addon diaktifkan. Jika terjadi konflik dengan shortcut lain, bisa dilihat dan diubah di <strong>Edit → Preferences → Keymap → 3D View</strong>. Quick Menu tidak muncul jika active object bertipe <code>LIGHT</code>.</p>
+    </div>
+  </div>
+
+  <!-- ══ TAB: ADDON STRUCTURE ══ -->
+  <div class="section" id="tab-structure">
+    <div class="section-label">ZIP File Structure</div>
+    <div class="card" style="margin-bottom:20px;">
+      <p>JE Add-on didistribusikan dalam satu file <code>.zip</code>. Di dalamnya terdapat beberapa <strong>modul fitur</strong> yang masing-masing berdiri sendiri. Modeling Toolkit adalah salah satu modul di dalam ZIP tersebut. Klik item di tree untuk detail.</p>
+    </div>
+
+    <div class="tree-wrap">
+      <div class="tree-header">📦 <span>JE.zip</span> &nbsp;— klik item untuk detail</div>
+      <div class="tree">
+        <div class="tree-item clickable" onclick="selectFile(this,'je-addon')">
+          <div class="tree-icon">📦</div>
+          <span class="tree-name zip">JE.zip</span>
+          <span class="tree-badge badge-main">ROOT</span>
+        </div>
+        <div class="tree-item clickable" onclick="selectFile(this,'je-folder')">
+          <div class="tree-indent"></div><div class="tree-connector">├─</div>
+          <div class="tree-icon">📁</div>
+          <span class="tree-name folder">JE/</span>
+          <span class="tree-badge badge-module">PACKAGE</span>
+        </div>
+        <div class="tree-item clickable" onclick="selectFile(this,'init')">
+          <div class="tree-indent"></div><div class="tree-indent"></div><div class="tree-connector">├─</div>
+          <div class="tree-icon">🐍</div>
+          <span class="tree-name init">__init__.py</span>
+        </div>
+        <div class="tree-item" style="opacity:.45">
+          <div class="tree-indent"></div><div class="tree-indent"></div><div class="tree-connector">├─</div>
+          <div class="tree-icon">📁</div>
+          <span class="tree-name folder">light_mask/</span>
+          <span class="tree-badge badge-module">MODULE</span>
+        </div>
+        <div class="tree-item" style="opacity:.45">
+          <div class="tree-indent"></div><div class="tree-indent"></div><div class="tree-connector">├─</div>
+          <div class="tree-icon">📁</div>
+          <span class="tree-name folder">light_trinity/</span>
+          <span class="tree-badge badge-module">MODULE</span>
+        </div>
+        <div class="tree-item" style="opacity:.45">
+          <div class="tree-indent"></div><div class="tree-indent"></div><div class="tree-connector">├─</div>
+          <div class="tree-icon">📁</div>
+          <span class="tree-name folder">custom_light_presets/</span>
+          <span class="tree-badge badge-module">MODULE</span>
+        </div>
+        <div class="tree-item" style="opacity:.45">
+          <div class="tree-indent"></div><div class="tree-indent"></div><div class="tree-connector">├─</div>
+          <div class="tree-icon">📁</div>
+          <span class="tree-name folder">export_batch_collection/</span>
+          <span class="tree-badge badge-module">MODULE</span>
+        </div>
+        <div class="tree-item clickable" onclick="selectFile(this,'meshkit-folder')">
+          <div class="tree-indent"></div><div class="tree-indent"></div><div class="tree-connector">├─</div>
+          <div class="tree-icon">📁</div>
+          <span class="tree-name folder">mesh_kit_tools/</span>
+          <span class="tree-badge badge-focus">MODULE ← INI</span>
+        </div>
+        <div class="tree-item clickable" onclick="selectFile(this,'meshkit-py')">
+          <div class="tree-indent"></div><div class="tree-indent"></div><div class="tree-indent"></div><div class="tree-connector">└─</div>
+          <div class="tree-icon">🐍</div>
+          <span class="tree-name py">mesh_kit_tools.py</span>
+        </div>
+        <div class="tree-item" style="opacity:.22">
+          <div class="tree-indent"></div><div class="tree-indent"></div><div class="tree-connector">├─</div>
+          <div class="tree-icon">📁</div>
+          <span class="tree-name folder">avatar_portrait_kit/</span>
+          <span class="tree-badge badge-module">MODULE</span>
+        </div>
+        <div class="tree-item" style="opacity:.13">
+          <div class="tree-indent"></div><div class="tree-indent"></div><div class="tree-connector">└─</div>
+          <div class="tree-icon">📁</div>
+          <span class="tree-name folder">variant_randomizer/</span>
+          <span class="tree-badge badge-module">MODULE</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="file-detail-card" id="file-detail">
+      <div class="file-detail-label"><span id="fd-label">—</span></div>
+      <h3 id="fd-title">—</h3>
+      <p id="fd-desc">—</p>
+    </div>
+
+    <div class="card" style="margin-top:4px">
+      <div class="feat-icon">✳️</div>
+      <h3 style="margin-bottom:6px; margin-top:8px">Modular by Design</h3>
+      <p>Tiap fitur dikemas dalam subfolder sendiri. Panel bisa ditampilkan/disembunyikan via <strong>Panel Visibility</strong> tanpa uninstall modul lain.</p>
+    </div>
+  </div>
+
+  <!-- ══ TAB: FAQ ══ -->
+  <div class="section" id="tab-faq">
+    <div class="section-label">Pertanyaan Umum</div>
+
+    <div class="accordion">
+      <button class="accordion-btn" onclick="toggleAcc(this)">Quick Menu tidak muncul saat tekan D?<span class="accordion-chevron">▼</span></button>
+      <div class="accordion-body">Pastikan addon sudah aktif. Quick Menu hanya muncul di <strong>Object Mode</strong> atau <strong>Edit Mode</strong> saat active object bukan bertipe <code>LIGHT</code>. Cek juga apakah ada konflik shortcut di Keymap — buka <strong>Edit → Preferences → Keymap → 3D View</strong> dan cari keymap <code>D</code>.</div>
+    </div>
+
+    <div class="accordion">
+      <button class="accordion-btn" onclick="toggleAcc(this)">Rename Objects tidak berjalan?<span class="accordion-chevron">▼</span></button>
+      <div class="accordion-body">Field <strong>Prefix</strong> tidak boleh kosong — isi terlebih dahulu sebelum klik <strong>Rename Objects</strong>. Pastikan juga ada object yang dipilih (selected). Operator akan memberi warning di Info bar jika kondisi tidak terpenuhi.</div>
+    </div>
+
+    <div class="accordion">
+      <button class="accordion-btn" onclick="toggleAcc(this)">Smart Solidify vs Solidify biasa, bedanya apa?<span class="accordion-chevron">▼</span></button>
+      <div class="accordion-body">Smart Solidify melakukan 3 hal sekaligus: (1) hapus solidify yang sudah ada, (2) buat modifier baru dengan mode <code>EXTRUDE</code> dan crease outer dari settings, (3) <strong>otomatis pindahkan</strong> modifier ke posisi di atas Subdivision Surface jika ada — agar urutan modifier benar dan hasil tidak artefak.</div>
+    </div>
+
+    <div class="accordion">
+      <button class="accordion-btn" onclick="toggleAcc(this)">Cursor Pivot Mode — kapan dipakai?<span class="accordion-chevron">▼</span></button>
+      <div class="accordion-body">Gunakan <strong>Cursor Pivot Mode ON</strong> jika ingin mirror pivot di titik 3D Cursor (tidak membuat parent). Cocok untuk mirror bebas di posisi manapun. <strong>OFF</strong> (default): pivot di object origin, empty di-parent ke object — mirror mengikuti objek saat dipindah. Pilih sesuai kebutuhan workflow.</div>
+    </div>
+
+    <div class="accordion">
+      <button class="accordion-btn" onclick="toggleAcc(this)">Kompatibilitas modul untuk versi Blender berapa?<span class="accordion-chevron">▼</span></button>
+      <div class="accordion-body">Modul ini kompatibel dengan <strong>Blender 4.3 hingga 5.0+</strong>. Dikembangkan dan diuji pada versi tersebut untuk memastikan stabilitas fitur, termasuk sistem Mirror modifier, depsgraph handler untuk auto-cleanup pivot, keymap registration, dan operator bpy.ops. Versi di bawah 4.3 tidak dijamin kompatibel karena perbedaan API internal Blender.</div>
+    </div>
+  </div>
+
+  <!-- ══ TAB: TUTORIAL ══ -->
+  <div class="section" id="tab-videos">
+    <style>
+      .vt-wrap { position:relative; width:100%; min-height:520px; background:var(--surface); border:1px solid var(--border); border-radius:4px; overflow:hidden; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:0; }
+      .vt-wrap::before { content:''; position:absolute; inset:0; background:repeating-linear-gradient(0deg,transparent,transparent 3px,rgba(0,0,0,.13) 3px,rgba(0,0,0,.13) 4px); pointer-events:none; z-index:1; }
+      .vt-wrap::after { content:''; position:absolute; inset:0; background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.04'/%3E%3C/svg%3E"); background-size:200px 200px; pointer-events:none; z-index:1; opacity:.5; }
+      .vt-grid-bg { position:absolute; inset:0; background-image:linear-gradient(rgba(160,213,133,.07) 1px,transparent 1px),linear-gradient(90deg,rgba(160,213,133,.07) 1px,transparent 1px); background-size:60px 60px; z-index:0; }
+      .vt-glow { position:absolute; width:600px; height:300px; background:radial-gradient(ellipse at center,rgba(160,213,133,.18) 0%,transparent 70%); pointer-events:none; z-index:0; }
+      .vt-content { position:relative; z-index:2; display:flex; flex-direction:column; align-items:center; text-align:center; padding:60px 24px; width:100%; }
+      .vt-eyebrow { font-family:'Space Mono',monospace; font-size:10px; letter-spacing:.28em; text-transform:uppercase; color:var(--accent); display:flex; align-items:center; gap:10px; margin-bottom:28px; }
+      .vt-eyebrow::before,.vt-eyebrow::after { content:''; width:36px; height:1px; background:var(--accent); opacity:.5; }
+      .vt-big { font-family:'Syne',sans-serif; font-size:clamp(2.2rem,6.5vw,4.5rem); font-weight:800; letter-spacing:-.04em; line-height:.95; color:var(--text); margin-bottom:10px; position:relative; }
+      .vt-big span { color:var(--accent); display:block; }
+      .vt-big::before,.vt-big::after { content:attr(data-text); position:absolute; top:0; left:50%; transform:translateX(-50%); width:100%; overflow:hidden; font-family:'Syne',sans-serif; font-size:inherit; font-weight:800; letter-spacing:-.04em; line-height:.95; text-align:center; pointer-events:none; opacity:0; animation:glitch-flicker 6s infinite; }
+      .vt-big::before { color:#A0D585; clip-path:polygon(0 20%,100% 20%,100% 40%,0 40%); transform:translateX(calc(-50% + 3px)); animation-delay:0s; }
+      .vt-big::after { color:#00ccff; clip-path:polygon(0 55%,100% 55%,100% 75%,0 75%); transform:translateX(calc(-50% - 2px)); animation-delay:.08s; }
+      @keyframes glitch-flicker { 0%,89%,100%{opacity:0} 90%,91%{opacity:.7} 92%{opacity:0} 94%,95%{opacity:.5} 96%{opacity:0} }
+      .vt-sub { font-family:'Space Mono',monospace; font-size:.78rem; color:var(--muted); letter-spacing:.06em; margin-top:20px; margin-bottom:36px; max-width:400px; line-height:1.8; }
+      .vt-cards { display:grid; grid-template-columns:repeat(3,1fr); gap:12px; width:100%; max-width:720px; }
+      @media(max-width:600px){ .vt-cards { grid-template-columns:1fr; } }
+      .vt-card { background:var(--surface2); border:1px solid var(--border); border-radius:4px; overflow:hidden; opacity:.55; filter:blur(.5px); transition:opacity .2s; }
+      .vt-card:hover { opacity:.7; }
+      .vt-thumb { width:100%; aspect-ratio:16/9; background:var(--surface3); display:flex; align-items:center; justify-content:center; font-size:22px; position:relative; overflow:hidden; }
+      .vt-thumb::after { content:''; position:absolute; inset:0; background:repeating-linear-gradient(135deg,transparent,transparent 8px,rgba(160,213,133,.06) 8px,rgba(160,213,133,.06) 9px); }
+      .vt-play { width:32px; height:32px; border:1.5px solid rgba(255,255,255,.2); border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:12px; color:rgba(255,255,255,.3); z-index:1; }
+      .vt-card-body { padding:10px 12px 12px; }
+      .vt-card-bar { height:7px; background:var(--surface3); border-radius:2px; margin-bottom:6px; }
+      .vt-card-bar.short { width:60%; }
+      .vt-card-bar2 { height:5px; background:var(--border); border-radius:2px; width:40%; }
+      .vt-cursor { display:inline-block; width:2px; height:1.1em; background:var(--accent); margin-left:4px; vertical-align:middle; animation:blink .9s step-end infinite; }
+      @keyframes blink { 0%,100%{opacity:1} 50%{opacity:0} }
+      .vt-badge { font-family:'Space Mono',monospace; font-size:9px; letter-spacing:.18em; text-transform:uppercase; border:1px solid rgba(160,213,133,.4); color:var(--accent); padding:5px 14px; border-radius:2px; margin-top:28px; background:rgba(160,213,133,.07); animation:badge-pulse 3s ease-in-out infinite; }
+      @keyframes badge-pulse { 0%,100%{box-shadow:0 0 0 0 rgba(160,213,133,0)} 50%{box-shadow:0 0 12px 2px rgba(160,213,133,.2)} }
+    </style>
+    <div class="vt-wrap">
+      <div class="vt-grid-bg"></div>
+      <div class="vt-glow"></div>
+      <div class="vt-content">
+        <div class="vt-eyebrow">Tutorial</div>
+        <div class="vt-big" data-text="COMING">COMING</div>
+        <div class="vt-big" data-text="SOON"><span>SOON</span></div>
+        <p class="vt-sub">Sedang dalam produksi<span class="vt-cursor"></span></p>
+        <div class="vt-cards">
+          <div class="vt-card"><div class="vt-thumb"><div class="vt-play">▶</div></div><div class="vt-card-body"><div class="vt-card-bar"></div><div class="vt-card-bar2"></div></div></div>
+          <div class="vt-card"><div class="vt-thumb"><div class="vt-play">▶</div></div><div class="vt-card-body"><div class="vt-card-bar"></div><div class="vt-card-bar2"></div></div></div>
+          <div class="vt-card"><div class="vt-thumb"><div class="vt-play">▶</div></div><div class="vt-card-body"><div class="vt-card-bar"></div><div class="vt-card-bar2"></div></div></div>
+        </div>
+        <div class="vt-badge">// Segera Hadir</div>
+      </div>
+    </div>
+  </div>
+
+  <footer>
+    <span><span class="dot-f"></span>JE · MODELING TOOLKIT MODULE</span>
+    <span>mesh_kit_tools.py</span>
+  </footer>
+</div>
+
+<!-- ══ QUICK MENU OVERLAY ══ -->
+<div class="qm-overlay" id="qm-overlay" onclick="closeQuickMenu(event)">
+  <div class="qm-popup" id="qm-popup">
+    <div class="qm-title">Quick Menu</div>
+    <div class="qm-item" onmouseenter="openSub('sub-cleanup')" onmouseleave="closeSub('sub-cleanup')" style="position:relative;">
+      <span>Cleanup</span><span class="qm-arrow">▶</span>
+      <div class="qm-sub" id="sub-cleanup">
+        <div class="qm-sub-item" onclick="qmAction('Unused materials removed.')"><span class="qm-sub-check"></span>Unused Materials</div>
+        <div class="qm-sub-item" onclick="qmAction('Unused empties removed.')"><span class="qm-sub-check"></span>Unused Empty</div>
+      </div>
+    </div>
+    <div class="qm-item" onmouseenter="openSub('sub-select')" onmouseleave="closeSub('sub-select')" style="position:relative;">
+      <span>Select &amp; Convert</span><span class="qm-arrow">▶</span>
+      <div class="qm-sub" id="sub-select">
+        <div class="qm-sub-item" onclick="qmAction('All cameras selected.')"><span class="qm-sub-check"></span>All Cameras</div>
+        <div class="qm-sub-item" onclick="qmAction('All lights selected.')"><span class="qm-sub-check"></span>All Lights</div>
+        <div class="qm-sub-item" onclick="qmAction('All curves selected.')"><span class="qm-sub-check"></span>All Curves</div>
+        <div class="qm-sub-item" onclick="qmAction('All meshes selected.')"><span class="qm-sub-check"></span>All Meshes</div>
+        <div style="height:1px; background:#2a2a2a; margin:3px 0;"></div>
+        <div class="qm-sub-item" onclick="qmAction('Converted to Mesh.')"><span class="qm-sub-check"></span>To Mesh</div>
+        <div class="qm-sub-item" onclick="qmAction('Converted to Curve.')"><span class="qm-sub-check"></span>To Curve</div>
+      </div>
+    </div>
+    <div class="qm-item" onmouseenter="openSub('sub-mirror')" onmouseleave="closeSub('sub-mirror')" style="position:relative;">
+      <span>Mirror Tools</span><span class="qm-arrow">▶</span>
+      <div class="qm-sub" id="sub-mirror">
+        <div class="qm-sub-item" onclick="qmAction('Mirror Tools popup opened.')"><span class="qm-sub-check"></span>Open Mirror Tools</div>
+      </div>
+    </div>
+    <div class="qm-item" onmouseenter="openSub('sub-subsurf')" onmouseleave="closeSub('sub-subsurf')" style="position:relative;">
+      <span>Subdivision Tools</span><span class="qm-arrow">▶</span>
+      <div class="qm-sub" id="sub-subsurf">
+        <div class="qm-sub-item" onclick="qmAction('Subdivision modifier added.')"><span class="qm-sub-check"></span>Add Subdivision</div>
+        <div class="qm-sub-item" onclick="qmAction('Subdivision applied.')"><span class="qm-sub-check" style="color:#A0D585;">✓</span>Apply Subdivision</div>
+      </div>
+    </div>
+    <div class="qm-item" onmouseenter="openSub('sub-solidify')" onmouseleave="closeSub('sub-solidify')" style="position:relative;">
+      <span>Solidify Tools</span><span class="qm-arrow">▶</span>
+      <div class="qm-sub" id="sub-solidify">
+        <div class="qm-sub-item" onclick="qmAction('Solidify modifier added.')"><span class="qm-sub-check"></span>Add Solidify</div>
+        <div class="qm-sub-item" onclick="qmAction('Solidify applied.')"><span class="qm-sub-check" style="color:#A0D585;">✓</span>Apply Solidify</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+/* ── TABS ── */
+(function(){
+  function init(){
+    document.querySelectorAll('.nav-btn').forEach(function(btn){
+      btn.addEventListener('pointerup', function(e){
+        e.preventDefault();
+        document.querySelectorAll('.section').forEach(function(s){ s.classList.remove('active'); });
+        document.querySelectorAll('.nav-btn').forEach(function(b){ b.classList.remove('active'); });
+        var target = document.getElementById('tab-' + btn.dataset.tab);
+        if(target) target.classList.add('active');
+        btn.classList.add('active');
+      });
+    });
+  }
+  if(document.readyState === 'loading'){ document.addEventListener('DOMContentLoaded', init); } else { init(); }
+})();
+
+/* ── ACCORDION ── */
+function toggleAcc(el){ el.closest('.accordion').classList.toggle('open'); }
+
+/* ── SP-ACC ── */
+function spToggle(id){
+  var el = document.getElementById(id);
+  if(!el) return;
+  el.classList.toggle('open');
+}
+
+/* ── THEME ── */
+function setTheme(mode){
+  document.body.classList.toggle('light-mode', mode === 'light');
+  document.getElementById('theme-dark').classList.toggle('active', mode === 'dark');
+  document.getElementById('theme-light').classList.toggle('active', mode === 'light');
+}
+
+/* ── PANEL INTERACTIVE ── */
+var iblToastTimer;
+function iblToast(msg){
+  var t = document.getElementById('ibl-toast');
+  if(!t) return;
+  t.textContent = msg; t.style.display = 'block';
+  clearTimeout(iblToastTimer);
+  iblToastTimer = setTimeout(function(){ t.style.display = 'none'; }, 2500);
+}
+
+function iblFocusSection(key){
+  document.querySelectorAll('.ibl-section').forEach(function(el){ el.style.borderColor = ''; });
+  var target = document.getElementById('ibl-' + key);
+  if(target) target.style.borderColor = 'rgba(160,213,133,.5)';
+  var infoMap = {cleanup:'info-cleanup', mirror:'info-mirror', select:'info-select', naming:'info-naming', subdivision:'info-subdivision', solidify:'info-solidify'};
+  var infoId = infoMap[key];
+  document.querySelectorAll('.sp-acc').forEach(function(a){
+    if(a.id === infoId) a.classList.add('open');
+    else a.classList.remove('open');
+  });
+}
+
+function iblToggleSection(key){ /* sections always open */ }
+
+function iblToggleBtn(id){
+  var el = document.getElementById(id);
+  if(!el) return;
+  el.classList.toggle('on');
+  var chk = el.querySelector('.bl-chk');
+  if(chk) chk.textContent = el.classList.contains('on') ? '✓' : '';
+  iblToast(el.classList.contains('on') ? '✓ Cursor Pivot Mode ON — pivot di 3D Cursor.' : 'Cursor Pivot Mode OFF — pivot di object origin.');
+}
+
+function iblToggleAxis(ax){
+  var el = document.getElementById('axis-' + ax);
+  if(!el) return;
+  el.classList.toggle('on');
+  iblToast('Axis ' + ax.toUpperCase() + (el.classList.contains('on') ? ' ON' : ' OFF'));
+}
+
+function iblFlash(btn, msg){
+  btn.classList.add('active-btn');
+  setTimeout(function(){ btn.classList.remove('active-btn'); }, 500);
+  iblToast(msg);
+}
+
+/* ── QUICK MENU ── */
+function openQuickMenu(e){
+  var overlay = document.getElementById('qm-overlay');
+  var popup = document.getElementById('qm-popup');
+  var rect = e.target.getBoundingClientRect();
+  overlay.classList.add('open');
+  popup.style.left = rect.left + 'px';
+  popup.style.top = (rect.bottom + 8) + 'px';
+}
+
+function closeQuickMenu(e){
+  if(e.target === document.getElementById('qm-overlay')){
+    document.getElementById('qm-overlay').classList.remove('open');
+    document.querySelectorAll('.qm-sub').forEach(function(s){ s.classList.remove('open'); });
+  }
+}
+
+function openSub(id){
+  document.querySelectorAll('.qm-sub').forEach(function(s){ s.classList.remove('open'); });
+  var el = document.getElementById(id);
+  if(el) el.classList.add('open');
+  var parentItem = el && el.closest('.qm-item');
+  if(parentItem) parentItem.classList.add('active-item');
+}
+
+function closeSub(id){
+  var el = document.getElementById(id);
+  if(el) el.classList.remove('open');
+  var parentItem = el && el.closest('.qm-item');
+  if(parentItem) parentItem.classList.remove('active-item');
+}
+
+function qmAction(msg){
+  document.getElementById('qm-overlay').classList.remove('open');
+  document.querySelectorAll('.qm-sub').forEach(function(s){ s.classList.remove('open'); });
+  iblToast(msg);
+  // Switch ke tab panel biar toast kelihatan
+  document.querySelectorAll('.section').forEach(function(s){ s.classList.remove('active'); });
+  document.querySelectorAll('.nav-btn').forEach(function(b){ b.classList.remove('active'); });
+  var tp = document.getElementById('tab-panel');
+  if(tp) tp.classList.add('active');
+  document.querySelectorAll('.nav-btn').forEach(function(b){ if(b.dataset.tab==='panel') b.classList.add('active'); });
+}
+
+/* ── FILE TREE ── */
+var FD = {
+  'je-addon':      {label:'Archive · ZIP',         title:'JE.zip',               desc:'File distribusi utama. Install langsung ke Blender via Edit → Preferences → Add-ons → Install.'},
+  'je-folder':     {label:'Python Package',         title:'JE/',                  desc:'Root package addon. Berisi __init__.py dan semua subfolder modul fitur.'},
+  'init':          {label:'Entry Point · Python',   title:'__init__.py',          desc:'Dijalankan saat addon diaktifkan. Registrasi semua modul dan bl_info.'},
+  'meshkit-folder':{label:'Feature Module',         title:'mesh_kit_tools/',      desc:'Folder modul Modeling Toolkit. Berisi script utama dengan semua operator, panel, menu, dan keymap.'},
+  'meshkit-py':    {label:'Main Script · Python',   title:'mesh_kit_tools.py',    desc:'Script utama. Berisi: Cleanup, Mirror Tools (dengan auto-pivot cleanup), Select & Convert, Naming & Materials, Subdivision Tools, Solidify Tools (Smart), Quick Menu (D), dan Mirror Tools Popup Panel.'},
+};
+var selEl = null;
+function selectFile(el, key){
+  if(selEl) selEl.classList.remove('selected');
+  el.classList.add('selected'); selEl = el;
+  var d = FD[key]; if(!d) return;
+  var card = document.getElementById('file-detail');
+  document.getElementById('fd-label').textContent = d.label;
+  document.getElementById('fd-title').textContent = d.title;
+  document.getElementById('fd-desc').textContent  = d.desc;
+  card.style.display = 'block';
+  card.style.animation = 'none';
+  requestAnimationFrame(function(){ card.style.animation = 'fadeUp .25s ease'; });
+}
+
+/* ── PANEL INTERACTIVE HIGHLIGHT (klik bl-box ↔ accordion sync) ── */
+(function(){
+  var MAP = {
+    'Cleanup':'info-cleanup', 'Mirror Tools':'info-mirror',
+    'Select':'info-select', 'Naming':'info-naming',
+    'Subdivision':'info-subdivision', 'Solidify':'info-solidify'
+  };
+  function addHandlers(){
+    document.querySelectorAll('.sp-acc-head').forEach(function(head){
+      head.addEventListener('click', function(){
+        var acc = head.closest('.sp-acc');
+        if(!acc) return;
+        var id = acc.id;
+        var keyMap = {'info-cleanup':'cleanup','info-mirror':'mirror','info-select':'select','info-naming':'naming','info-subdivision':'subdivision','info-solidify':'solidify'};
+        var sectionKey = keyMap[id];
+        if(sectionKey){
+          document.querySelectorAll('.ibl-section').forEach(function(el){ el.style.borderColor = ''; });
+          var t = document.getElementById('ibl-' + sectionKey);
+          if(t) t.style.borderColor = 'rgba(160,213,133,.5)';
+        }
+      });
+    });
+  }
+  if(document.readyState==='loading'){ document.addEventListener('DOMContentLoaded', addHandlers); } else { addHandlers(); }
+})();
+</script>
+</body>
+</html>
